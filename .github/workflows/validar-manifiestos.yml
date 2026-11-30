@@ -51,7 +51,8 @@ jobs:
 
       - name: Imagenes con tag explicito (nunca latest)
         run: |
-          bad=$(grep -hE '^\s+image:' render/dev.yaml render/qa.yaml render/prod.yaml \
+          # '- image:' tambien: kustomize puede emitir image como primer campo del contenedor
+          bad=$(grep -hE '^\s+(- )?image:' render/dev.yaml render/qa.yaml render/prod.yaml \
                 | grep -E 'beybladeperu-' | grep -vE ':[0-9a-f]{40}$' || true)
           if [ -n "$bad" ]; then echo "::error::Imagenes sin SHA completo:"; echo "$bad"; exit 1; fi
           echo "OK: todas las imagenes de la app usan un SHA completo"

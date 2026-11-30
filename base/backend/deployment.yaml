@@ -27,7 +27,7 @@ spec:
       initContainers:
         - name: migrate
           # Misma imagen que el backend: trae prisma CLI, schema y migraciones
-          image: ghcr.io/lolxd123v2/beybladeperu-backend
+          image: ghcr.io/beybladeperu/beybladeperu-backend
           command:
             - sh
             - -c
@@ -54,7 +54,7 @@ spec:
       containers:
         - name: backend
           # Sin tag a proposito: cada overlay fija el SHA con "images.newTag"
-          image: ghcr.io/lolxd123v2/beybladeperu-backend
+          image: ghcr.io/beybladeperu/beybladeperu-backend
           ports:
             - name: http
               containerPort: 3000
