@@ -178,6 +178,39 @@ Todas las demos se hicieron en dev, el 27-11-2026 (UTC). Los registros con marca
 
 El historial de despliegues que se puede auditar está en dos lugares: `git log` del repo GitOps (quién cambió qué y cuándo) y `status.history` de cada Application de Argo CD (qué revisión se desplegó y cuándo).
 
+## 27. Cierre de los controles de proceso pendientes (sección 4.3 del informe)
+
+- **Lint bloqueante.** Se corrigieron los 114 errores previos del frontend sin cambiar el comportamiento: 53 `catch (err: any)` pasaron a `toApiError()` (tipo `ApiError`); servicios y páginas de ranking con tipos explícitos (`CustomRankingDetail<P>`, `RawRankingItem`, `NormalizedRankingItem`); `EventForm` sin `require` ni `as any`; `useHasMounted` (`useSyncExternalStore`) en lugar de `setState` dentro de `useEffect`; filtro de rankings con `useMemo`; comillas escapadas en JSX. Quedan 89 *warnings* que no bloquean. `tsc`, `next build` y el lint pasan, y el CI ya no usa `continue-on-error`.
+- **Pruebas unitarias.** 23 pruebas del backend con `node:test` + `tsx` (sin dependencias nuevas): JWT, bcrypt, esquemas `zod` y middleware de validación (`npm run test:unit`). Corren en el job del backend.
+- **Rama `dev` y release semántico.** El CI corre en PR y push a `dev` y `main`, y publica imágenes solo desde `main`. Un tag `vX.Y.Z` sobre un commit de `main` agrega esa etiqueta a las tres imágenes ya publicadas con `docker buildx imagetools create` (mismo digest, sin reconstruir) y crea el GitHub Release.
+- **Validación de manifiestos en cada PR** (`.github/workflows/validar-manifiestos.yml`): `kustomize` de los tres overlays, `kubeconform -strict` con los CRD de Argo CD y Sealed Secrets, imágenes de la app con SHA completo y un único SHA por ambiente.
+- **Pruebas también en dev.** El Job PostSync pasó a `base/api-tests/` (componente que incluyen dev y QA), y el CI actualiza también la imagen de pruebas en el PR de dev.
+- **Plataforma en Git (app of apps).** `plataforma/root-app.yaml` gestiona `apps/`; `apps/app-plataforma.yaml` gestiona el controlador de Sealed Secrets v0.41.2 (sin prune, para que un error en Git nunca lo borre). Waves dentro de la app raíz: plataforma -1, dev 0, qa 1, prod 2.
+- **CODEOWNERS** en ambos repos, con los tres integrantes (`joacx200222`, `lolxd123v2`, `RenzoHeads`).
+- **Hallazgo:** un cambio que solo agrega un hook (el Job de dev) no genera diferencias para Argo CD, así que no dispara un sync y el hook no corre hasta el siguiente cambio real.
+
+## 28. Repositorios en la organización `BeybladePeru`
+
+- Los dos repos se movieron a la organización `BeybladePeru` y se hicieron **públicos**. En una organización Free, la protección de ramas solo está disponible para repos públicos (el GitHub Pro de estudiante es personal y no se traslada). Antes de publicarlos se revisó el historial completo de ambos: sin tokens, claves ni `.env` reales (solo `.env.example` con valores de ejemplo).
+- El CI deriva el repo GitOps y el registro de imágenes de `github.repository_owner`, así que no hubo que reescribir nombres en el workflow. Las imágenes nuevas se publican en `ghcr.io/beybladeperu/…`.
+- Al ser público, Argo CD lee el repo GitOps sin credenciales: se eliminó el Secret `repo-beybladeperu-gitops`. El app of apps propagó solo el nuevo `repoURL` a las cuatro Applications hijas.
+- El token fine-grained de una cuenta personal deja de tener acceso cuando el repo pasa a una organización: hubo que crear `BEYBLADE_TOKEN` con *resource owner* `BeybladePeru`.
+- Los paquetes de GHCR de una organización nacen **privados** aunque el repo sea público, y su visibilidad solo se cambia desde la web. Mientras fueron privados, el clúster no pudo descargarlos (`ImagePullBackOff`).
+- Justo después de cambiar la visibilidad, `git fetch` respondió «Repository is disabled» durante unos segundos, mientras la API ya informaba `disabled: false`. Se resolvió solo.
+
+## 29. Incidentes durante la migración y lección sobre la protección de ramas
+
+- **Script detenido que siguió ejecutándose.** Un script de automatización lanzado por error se detuvo, pero en Windows el proceso hijo de bash siguió vivo y mergeó el PR automático de dev (#7) antes de que se ajustaran los nombres de imagen. Se identificó el proceso y se terminó.
+- **PR con la validación en rojo, mergeado igual.** La corrección (#8) cambió los nombres de imagen solo en el overlay de dev, pero `base/` seguía usando los de `lolxd123v2`, así que el `images:` de Kustomize no coincidía y el backend quedó **sin tag**. La validación lo detectó y falló, pero el PR se mergeó porque `main` aún no estaba protegida. En dev, el pod nuevo quedó en `ImagePullBackOff` y **el anterior siguió atendiendo** (sin caída). El PR #9 lo corrigió (base con `ghcr.io/beybladeperu`, y QA y prod con `newName` hacia la imagen pública previa hasta promoverse), y se tuvo que terminar a mano (`operationState.phase: Terminating`) la operación de Argo CD que esperaba la revisión rota.
+- **Punto ciego de la validación.** Kustomize emitía la imagen del frontend como `- image:` y la regla solo buscaba `image:`. Se amplió la regla y se comprobó con un caso malo a propósito.
+- **Lección:** este es el caso exacto que evita la protección de ramas con *required status checks*: con `main` protegida, el PR #8 no habría podido mergearse.
+
+## 30. Primera versión en la organización y release `v1.0.0`
+
+- Entrega completa del commit `6c77fcc` (CODEOWNERS): CI de `main` en 2 min 29 s (con caché de capas), PR automático en GitOps, dev Synced/Healthy con `api-tests` **45/45** (primera vez que corren en dev).
+- Promoción por PR con validación en verde: **QA** Synced/Healthy en 75 s desde el merge, con `api-tests` 45/45; **prod** en 28 s. Se eliminaron los `newName` temporales: los tres ambientes usan `ghcr.io/beybladeperu/…:6c77fcc`.
+- `v1.0.0`: el job de release etiquetó las tres imágenes sin reconstruirlas. El digest de `:v1.0.0` es idéntico al de `:6c77fcc` (backend `fd5c117c…`, pruebas `5b6541ba…`, frontend `9618c773…`). Release: https://github.com/BeybladePeru/BeybladePeru/releases/tag/v1.0.0
+
 ---
 
 ## Verificaciones ejecutadas
@@ -206,3 +239,12 @@ El historial de despliegues que se puede auditar está en dos lugares: `git log`
 | Argo CD: `beybladeperu-qa` (PostSync `api-tests`) | OK: Synced/Healthy en 150 s; `api-tests` 45/45 |
 | Argo CD: `beybladeperu-prod` | OK: Synced/Healthy en 60 s; 1 backend + 2 frontend; PVC de 5Gi |
 | Ingress en los 3 hosts (`/health`, `/`, `/api/factions`) | OK: 200 en `dev.`, `qa.` y `beybladeperu.localhost`, después del arreglo del punto 21 |
+| Lint del frontend tras la corrección | OK: 0 errores (89 warnings); `tsc` y `next build` OK |
+| Pruebas unitarias del backend (`npm run test:unit`) | OK: 23/23 |
+| Validación de manifiestos (local y en el CI) | OK: 44 recursos válidos, 1 CRD omitido; regla de tags comprobada con un caso malo |
+| App of apps: `beybladeperu-root` + `plataforma-sealed-secrets` | OK: 5 Applications Synced/Healthy |
+| Argo CD lee el repo GitOps público sin credenciales | OK, tras eliminar el Secret del repo |
+| Imágenes de `ghcr.io/beybladeperu` públicas | OK: manifest 200 sin credenciales |
+| dev con pruebas PostSync | OK: `api-tests` 45/45 |
+| Promoción QA y prod a `6c77fcc` (organización) | OK: QA 75 s (45/45), prod 28 s |
+| Release `v1.0.0` | OK: mismo digest que el SHA en las 3 imágenes |
