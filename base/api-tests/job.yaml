@@ -26,7 +26,7 @@ spec:
       containers:
         - name: tests
           # Target "test" de back/Dockerfile (tsx + tests/), publicado por el CI
-          image: ghcr.io/lolxd123v2/beybladeperu-backend-tests
+          image: ghcr.io/beybladeperu/beybladeperu-backend-tests
           env:
             - name: TEST_BASE_URL
               value: http://backend:3000

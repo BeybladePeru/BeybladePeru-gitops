@@ -21,7 +21,7 @@ spec:
       containers:
         - name: frontend
           # Sin tag a proposito: cada overlay fija el SHA con "images.newTag"
-          image: ghcr.io/lolxd123v2/beybladeperu-frontend
+          image: ghcr.io/beybladeperu/beybladeperu-frontend
           ports:
             - name: http
               containerPort: 3000

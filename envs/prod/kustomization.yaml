@@ -9,10 +9,14 @@ resources:
   - sealed-secrets.yaml
 
 images:
-  - name: ghcr.io/lolxd123v2/beybladeperu-backend
+  - name: ghcr.io/beybladeperu/beybladeperu-backend
     newTag: 6383a7be8a128267aeb5b2a2aa8a31298a4bae0f
-  - name: ghcr.io/lolxd123v2/beybladeperu-frontend
+    # Imagen publicada antes de mover el repo a la organizacion; se quita al promover
+    newName: ghcr.io/lolxd123v2/beybladeperu-backend
+  - name: ghcr.io/beybladeperu/beybladeperu-frontend
     newTag: 6383a7be8a128267aeb5b2a2aa8a31298a4bae0f
+    # Imagen publicada antes de mover el repo a la organizacion; se quita al promover
+    newName: ghcr.io/lolxd123v2/beybladeperu-frontend
 
 patches:
   - target:
