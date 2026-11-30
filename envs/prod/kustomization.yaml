@@ -10,13 +10,9 @@ resources:
 
 images:
   - name: ghcr.io/beybladeperu/beybladeperu-backend
-    newTag: 6383a7be8a128267aeb5b2a2aa8a31298a4bae0f
-    # Imagen publicada antes de mover el repo a la organizacion; se quita al promover
-    newName: ghcr.io/lolxd123v2/beybladeperu-backend
+    newTag: 6c77fccf393007eabda1e11b5847e9beb08e536a
   - name: ghcr.io/beybladeperu/beybladeperu-frontend
-    newTag: 6383a7be8a128267aeb5b2a2aa8a31298a4bae0f
-    # Imagen publicada antes de mover el repo a la organizacion; se quita al promover
-    newName: ghcr.io/lolxd123v2/beybladeperu-frontend
+    newTag: 6c77fccf393007eabda1e11b5847e9beb08e536a
 
 patches:
   - target:
