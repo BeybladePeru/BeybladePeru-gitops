@@ -3,11 +3,11 @@
 # El ultimo patron que coincide gana.
 
 # Por defecto: cualquiera de los revisores
-*                 @joacx200222 @lolxd123v2
+*                 @joacx200222 @lolxd123v2 @RenzoHeads
 
 # Ambientes de desarrollo y pruebas: revisor
-/envs/dev/        @joacx200222 @lolxd123v2
-/envs/qa/         @joacx200222 @lolxd123v2
+/envs/dev/        @joacx200222 @lolxd123v2 @RenzoHeads
+/envs/qa/         @joacx200222 @lolxd123v2 @RenzoHeads
 
 # Produccion, base comun, plataforma y Applications: operador de la plataforma
 /envs/prod/       @joacx200222
