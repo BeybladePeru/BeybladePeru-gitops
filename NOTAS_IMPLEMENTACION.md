@@ -211,6 +211,14 @@ El historial de despliegues que se puede auditar está en dos lugares: `git log`
 - Promoción por PR con validación en verde: **QA** Synced/Healthy en 75 s desde el merge, con `api-tests` 45/45; **prod** en 28 s. Se eliminaron los `newName` temporales: los tres ambientes usan `ghcr.io/beybladeperu/…:6c77fcc`.
 - `v1.0.0`: el job de release etiquetó las tres imágenes sin reconstruirlas. El digest de `:v1.0.0` es idéntico al de `:6c77fcc` (backend `fd5c117c…`, pruebas `5b6541ba…`, frontend `9618c773…`). Release: https://github.com/BeybladePeru/BeybladePeru/releases/tag/v1.0.0
 
+
+## 31. Dependencia externa por URL: Sealed Secrets cambió de ubicación
+
+- El 30-11-2026 el proyecto Sealed Secrets pasó de `github.com/bitnami-labs/sealed-secrets` a `github.com/bitnami/sealed-secrets`. La URL vieja redirige, pero Kustomize no sigue la redirección y trata la URL como repositorio git: `kubectl kustomize plataforma/sealed-secrets` falló.
+- Lo detectó la validación de manifiestos en un PR que no tocaba esa carpeta (#13, CODEOWNERS). Sin la validación, el error habría aparecido recién cuando Argo CD refrescara la Application `plataforma-sealed-secrets`.
+- Se cambió la URL en el mismo PR (misma versión v0.41.2, misma imagen `bitnami/sealed-secrets-controller:0.41.2`, mismos 11 recursos). El clúster no se vio afectado.
+- **Lección:** referenciar manifiestos de terceros por URL hace que el repo dependa de algo externo que puede cambiar sin ningún commit propio. Alternativa: copiarlos al repo (vendoring) y actualizarlos por PR.
+
 ---
 
 ## Verificaciones ejecutadas
