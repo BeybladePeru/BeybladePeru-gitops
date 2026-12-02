@@ -15,11 +15,14 @@ resources:
 # Los tres tags son el mismo SHA: la imagen de pruebas sale del mismo commit.
 images:
   - name: ghcr.io/beybladeperu/beybladeperu-backend
-    newTag: 6c77fccf393007eabda1e11b5847e9beb08e536a
+    newName: ghcr.io/lolxd123v2/beybladeperu-backend
+    newTag: 2f9b326629e57ec7438c2fbe49796e1517452d2e
   - name: ghcr.io/beybladeperu/beybladeperu-frontend
-    newTag: 6c77fccf393007eabda1e11b5847e9beb08e536a
+    newName: ghcr.io/lolxd123v2/beybladeperu-frontend
+    newTag: 2f9b326629e57ec7438c2fbe49796e1517452d2e
   - name: ghcr.io/beybladeperu/beybladeperu-backend-tests
-    newTag: 6c77fccf393007eabda1e11b5847e9beb08e536a
+    newName: ghcr.io/lolxd123v2/beybladeperu-backend-tests
+    newTag: 2f9b326629e57ec7438c2fbe49796e1517452d2e
 
 patches:
   # Host del Ingress de este ambiente
